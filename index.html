@@ -49,6 +49,7 @@
         <div id="langs">
             <button type="button" data-lang="zh-CN">中文</button>
             <button type="button" data-lang="en">English</button>
+            <button type="button" data-lang="ja">日本語</button>
             <button type="button" data-lang="ar">العربية</button>
             <button type="button" data-lang="ru">Русский</button>
         </div>
@@ -128,6 +129,25 @@
                 errNotImage: 'Please choose an image file',
                 errDecode: 'This image cannot be opened — the browser does not support the format (e.g. HEIC from an iPhone). Convert it to JPG or PNG first.'
             },
+            'ja': {
+                title: '画像ウォーターマーク・墨消しツール',
+                h1: '画像ウォーターマーク・墨消しツール',
+                intro: '画像に安全にウォーターマークを入れます。処理はすべてブラウザ内で完結し、通信は一切ありません。身分証・運転免許証・パスポートなど、人に見せたくない書類に特に向いています。',
+                source: 'GitHub のソース',
+                step1: 'ステップ1：端末から画像を選ぶ',
+                step2: 'ステップ2：ウォーターマークの文字を入力',
+                textPh: '文字を入力',
+                color: '色',
+                alpha: '透明度',
+                angle: '角度',
+                space: '間隔',
+                size: '文字サイズ',
+                step3: 'ステップ3：画像をクリックしてダウンロード',
+                autoRefresh: 'リアルタイム更新',
+                refresh: '更新',
+                errNotImage: '画像ファイルを選んでください',
+                errDecode: 'この画像は開けません。ブラウザがこの形式に対応していません（iPhone の HEIC など）。JPG か PNG に変換してから試してください。'
+            },
             'ar': {
                 title: 'أداة العلامة المائية للصور',
                 h1: 'أداة العلامة المائية للصور',
@@ -168,7 +188,7 @@
             }
         };
 
-        var supported = ['zh-CN', 'en', 'ar', 'ru'];
+        var supported = ['zh-CN', 'en', 'ja', 'ar', 'ru'];
         var buttons = document.querySelectorAll('#langs button');
 
         function detect() {
@@ -178,6 +198,7 @@
             } catch (e) {}
             var nav = (navigator.language || 'zh-CN').toLowerCase();
             if (nav.indexOf('zh') === 0) return 'zh-CN';
+            if (nav.indexOf('ja') === 0) return 'ja';
             if (nav.indexOf('ar') === 0) return 'ar';
             if (nav.indexOf('ru') === 0) return 'ru';
             if (nav.indexOf('en') === 0) return 'en';
