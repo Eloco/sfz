@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
@@ -8,7 +8,21 @@
         #container {
             max-width: 500px;
             margin: 30px auto;
+            padding: 0 12px;
         }
+
+        #langs { text-align: right; margin-bottom: 10px; line-height: 18px }
+        #langs button {
+            background: none;
+            border: 0;
+            padding: 0 6px;
+            font: inherit;
+            font-size: 13px;
+            color: #999;
+            cursor: pointer;
+        }
+        #langs button.on { color: #000; font-weight: 600; }
+        #langs button:hover { color: #000; }
 
         h1 { margin: 0 }
         p, article { margin: 0 0 20px 0 }
@@ -19,47 +33,214 @@
         p { font-size: 15px; line-height: 30px }
         p > * { vertical-align: middle }
 
+        p.step3 { color: blue; font-size: 17px }
+
         input#text { width: 100%; box-sizing: border-box; font-size: 16px; margin-bottom: 10px }
         input[type=range] { width: 200px; height: 18px; }
 
         canvas { box-sizing: border-box; width: 100%; border: 1px dashed #AAA; cursor: pointer }
+
+        [dir=rtl] #langs { text-align: left }
+        [dir=rtl] p label { margin-right: 0; margin-left: 5px }
     </style>
 </head>
+<body>
     <div id="container">
-        <h1>图片水印打码工具</h1>
-        <article>安全地为你的图片加水印，无任何网络请求，特别适合各种敏感证件（身份证，驾照，护照等）。<a href="https://github.com/joyqi/sfz">Github地址</a></article>
+        <div id="langs">
+            <button type="button" data-lang="zh-CN">中文</button>
+            <button type="button" data-lang="en">English</button>
+            <button type="button" data-lang="ja">日本語</button>
+            <button type="button" data-lang="ar">العربية</button>
+            <button type="button" data-lang="ru">Русский</button>
+        </div>
 
-        <label for="image">第一步：先选择一张本地图片</label>
-        <p><input type="file" id="image" autocomplete="off"></p>
+        <h1 data-i18n="h1">图片水印打码工具</h1>
+        <article><span data-i18n="intro"></span><a href="https://github.com/joyqi/sfz" data-i18n="source">Github地址</a></article>
+
+        <label for="image" data-i18n="step1">第一步：先选择一张本地图片</label>
+        <p><input type="file" id="image" accept="image/*" autocomplete="off"></p>
 
         
-        <label for="text">第二步：输入需要打水印的文字</label>
-        <p><input type="text" id="text" placeholder="请输入文字" autocomplete="off" maxlength="30">
+        <label for="text" data-i18n="step2">第二步：输入需要打水印的文字</label>
+        <p><input type="text" id="text" placeholder="请输入文字" data-i18n-ph="textPh" autocomplete="off" maxlength="30">
         
-        <label for="color">颜色</label>
+        <label for="color" data-i18n="color">颜色</label>
         <input type="color" id="color" pattern="#[0-9A-Fa-f]{6}" autocomplete="off" value="#0000FF"><br>
         
-        <label for="alpha">透明度</label>
+        <label for="alpha" data-i18n="alpha">透明度</label>
         <input type="range" id="alpha" min="0" max="1" step="0.05" autocomplete="off" value="0.15"><br>
         
-        <label for="angle">角度</label>
+        <label for="angle" data-i18n="angle">角度</label>
         <input type="range" id="angle" min="-90" max="90" step="3" autocomplete="off" value="45"><br>
 
-        <label for="space">间隔</label>
+        <label for="space" data-i18n="space">间隔</label>
         <input type="range" id="space" min="1" max="8" step="0.2" autocomplete="off" value="4"><br>
         
-        <label for="size">字号</label>
+        <label for="size" data-i18n="size">字号</label>
         <input type="range" id="size" min="0.5" max="3" step="0.05" autocomplete="off" value="1">
         </p>
         
-        <label for="text">第三步：点击图片下载</label>
+        <p class="step3" data-i18n="step3">第三步：点击图片下载</p>
         <p>
-            <label for="auto-refresh">实时刷新</label>
+            <label for="auto-refresh" data-i18n="autoRefresh">实时刷新</label>
             <input type="checkbox" id="auto-refresh" autocomplete="off" checked>
-            <button id="refresh" disabled>刷新</button>
+            <button id="refresh" data-i18n="refresh" disabled>刷新</button>
         </p>
         <p id="graph"></p>
     </div>
+    <script>
+    (function () {
+        var dict = {
+            'zh-CN': {
+                title: '图片水印打码工具',
+                h1: '图片水印打码工具',
+                intro: '安全地为你的图片加水印，无任何网络请求，特别适合各种敏感证件（身份证，驾照，护照等）。',
+                source: 'Github地址',
+                step1: '第一步：先选择一张本地图片',
+                step2: '第二步：输入需要打水印的文字',
+                textPh: '请输入文字',
+                color: '颜色',
+                alpha: '透明度',
+                angle: '角度',
+                space: '间隔',
+                size: '字号',
+                step3: '第三步：点击图片下载',
+                autoRefresh: '实时刷新',
+                refresh: '刷新',
+                errNotImage: '请选择一张图片文件',
+                errDecode: '这张图片打不开，浏览器不支持该格式（比如 iPhone 的 HEIC），请先转成 JPG 或 PNG 再试'
+            },
+            'en': {
+                title: 'Image Watermark Tool',
+                h1: 'Image Watermark Tool',
+                intro: 'Watermark your image safely — everything runs in your browser, with zero network requests. Made for sensitive documents such as ID cards, driving licences and passports.',
+                source: 'Source on GitHub',
+                step1: 'Step 1: Pick an image from your device',
+                step2: 'Step 2: Enter the watermark text',
+                textPh: 'Enter text',
+                color: 'Color',
+                alpha: 'Opacity',
+                angle: 'Angle',
+                space: 'Spacing',
+                size: 'Font size',
+                step3: 'Step 3: Click the image to download',
+                autoRefresh: 'Live preview',
+                refresh: 'Refresh',
+                errNotImage: 'Please choose an image file',
+                errDecode: 'This image cannot be opened — the browser does not support the format (e.g. HEIC from an iPhone). Convert it to JPG or PNG first.'
+            },
+            'ja': {
+                title: '画像ウォーターマーク・墨消しツール',
+                h1: '画像ウォーターマーク・墨消しツール',
+                intro: '画像に安全にウォーターマークを入れます。処理はすべてブラウザ内で完結し、通信は一切ありません。身分証・運転免許証・パスポートなど、人に見せたくない書類に特に向いています。',
+                source: 'GitHub のソース',
+                step1: 'ステップ1：端末から画像を選ぶ',
+                step2: 'ステップ2：ウォーターマークの文字を入力',
+                textPh: '文字を入力',
+                color: '色',
+                alpha: '透明度',
+                angle: '角度',
+                space: '間隔',
+                size: '文字サイズ',
+                step3: 'ステップ3：画像をクリックしてダウンロード',
+                autoRefresh: 'リアルタイム更新',
+                refresh: '更新',
+                errNotImage: '画像ファイルを選んでください',
+                errDecode: 'この画像は開けません。ブラウザがこの形式に対応していません（iPhone の HEIC など）。JPG か PNG に変換してから試してください。'
+            },
+            'ar': {
+                title: 'أداة العلامة المائية للصور',
+                h1: 'أداة العلامة المائية للصور',
+                intro: 'أضف علامة مائية إلى صورتك بأمان، دون أي طلب عبر الشبكة، وهي مناسبة للمستندات الحساسة مثل بطاقة الهوية ورخصة القيادة وجواز السفر.',
+                source: 'المصدر على GitHub',
+                step1: 'الخطوة ١: اختر صورة من جهازك',
+                step2: 'الخطوة ٢: أدخل نص العلامة المائية',
+                textPh: 'أدخل النص',
+                color: 'اللون',
+                alpha: 'الشفافية',
+                angle: 'الزاوية',
+                space: 'التباعد',
+                size: 'حجم الخط',
+                step3: 'الخطوة ٣: اضغط على الصورة لتنزيلها',
+                autoRefresh: 'معاينة فورية',
+                refresh: 'تحديث',
+                errNotImage: 'الرجاء اختيار ملف صورة',
+                errDecode: 'تعذّر فتح هذه الصورة، فالمتصفح لا يدعم هذا التنسيق (مثل HEIC من آيفون). حوّلها إلى JPG أو PNG أولًا.'
+            },
+            'ru': {
+                title: 'Инструмент для нанесения водяных знаков',
+                h1: 'Инструмент для нанесения водяных знаков',
+                intro: 'Безопасно наложите водяной знак на изображение: всё выполняется в браузере, без единого сетевого запроса. Подходит для чувствительных документов — паспорта, водительских прав, удостоверения.',
+                source: 'Исходный код на GitHub',
+                step1: 'Шаг 1. Выберите изображение на устройстве',
+                step2: 'Шаг 2. Введите текст водяного знака',
+                textPh: 'Введите текст',
+                color: 'Цвет',
+                alpha: 'Прозрачность',
+                angle: 'Угол',
+                space: 'Интервал',
+                size: 'Размер шрифта',
+                step3: 'Шаг 3. Нажмите на изображение, чтобы скачать',
+                autoRefresh: 'Мгновенное обновление',
+                refresh: 'Обновить',
+                errNotImage: 'Выберите файл изображения',
+                errDecode: 'Не удалось открыть изображение: браузер не поддерживает этот формат (например, HEIC с iPhone). Сначала конвертируйте его в JPG или PNG.'
+            }
+        };
+
+        var supported = ['zh-CN', 'en', 'ja', 'ar', 'ru'];
+        var buttons = document.querySelectorAll('#langs button');
+
+        function detect() {
+            try {
+                var saved = localStorage.getItem('sfz-lang');
+                if (saved && supported.indexOf(saved) >= 0) return saved;
+            } catch (e) {}
+            var nav = (navigator.language || 'zh-CN').toLowerCase();
+            if (nav.indexOf('zh') === 0) return 'zh-CN';
+            if (nav.indexOf('ja') === 0) return 'ja';
+            if (nav.indexOf('ar') === 0) return 'ar';
+            if (nav.indexOf('ru') === 0) return 'ru';
+            if (nav.indexOf('en') === 0) return 'en';
+            return 'zh-CN';
+        }
+
+        function apply(lang) {
+            if (supported.indexOf(lang) < 0) lang = 'zh-CN';
+            var d = dict[lang];
+
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+            document.title = d.title;
+
+            Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
+                var key = el.getAttribute('data-i18n');
+                if (d[key]) el.textContent = d[key];
+            });
+
+            Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function (el) {
+                var key = el.getAttribute('data-i18n-ph');
+                if (d[key]) el.setAttribute('placeholder', d[key]);
+            });
+
+            Array.prototype.forEach.call(buttons, function (b) {
+                b.className = (b.getAttribute('data-lang') === lang) ? 'on' : '';
+            });
+
+            try { localStorage.setItem('sfz-lang', lang); } catch (e) {}
+        }
+
+        Array.prototype.forEach.call(buttons, function (b) {
+            b.addEventListener('click', function () {
+                apply(b.getAttribute('data-lang'));
+            });
+        });
+
+        window.SFZ_I18N = dict;
+        apply(detect());
+    })();
+    </script>
     <script src="./script.js"></script>
     <!-- placeholder -->
+</body>
 </html>

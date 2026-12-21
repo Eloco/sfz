@@ -1,5 +1,22 @@
 $ = (sel) -> document.querySelector sel
 
+# Largest side kept when the source image is huge. Phones easily produce
+# 12MP+ photos; laying them out on a canvas at full size blows up memory on
+# mobile Safari, so anything above this is downscaled before drawing.
+MAX_SIDE = 3200
+
+# Look up a UI string in the dictionary defined by index.html. The active
+# language always lives on <html lang>, so switching language at runtime is
+# picked up on the next call without any reload.
+t = (key) ->
+    lang = document.documentElement.lang or 'zh-CN'
+    dict = window.SFZ_I18N or {}
+    (dict[lang] or dict['zh-CN'] or {})[key] or ''
+
+# True when the string contains Arabic (or other RTL) characters, so the
+# canvas can render the watermark with the right bidi direction.
+isRTL = (str) -> /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test str
+
 inputItems = ['text', 'color', 'alpha', 'angle', 'space', 'size']
 input = {}
 
@@ -27,7 +44,7 @@ generateFileName = ->
 
     d = new Date
     '' + d.getFullYear() + '-' + (pad d.getMonth() + 1) + '-' + (pad d.getDate()) + ' ' + \
-        (pad d.getHours()) + (pad d.getMinutes()) + (pad d.getSeconds()) + '.png'
+        (pad d.getHours()) + '-' + (pad d.getMinutes()) + '-' + (pad d.getSeconds()) + '.png'
 
 
 readFile = ->
@@ -37,19 +54,25 @@ readFile = ->
 
     fileReader.onload = ->
         img = new Image
+
+        img.onerror = ->
+            alert t 'errDecode'
+
         img.onload = ->
+            scale = Math.min 1, MAX_SIDE / Math.max img.width, img.height
+
             canvas = document.createElement 'canvas'
-            canvas.width = img.width
-            canvas.height = img.height
+            canvas.width = Math.round img.width * scale
+            canvas.height = Math.round img.height * scale
             textCtx = null
-            
+
             ctx = canvas.getContext '2d'
-            ctx.drawImage img, 0, 0
+            ctx.drawImage img, 0, 0, canvas.width, canvas.height
 
             redraw = ->
                 ctx.clearRect 0, 0, canvas.width, canvas.height
-                ctx.drawImage img, 0, 0
-            
+                ctx.drawImage img, 0, 0, canvas.width, canvas.height
+
             drawText()
 
             graph.innerHTML = ''
@@ -67,13 +90,12 @@ readFile = ->
                     link.click()
                     graph.removeChild link
                 , 100
-                
 
 
         img.src = fileReader.result
 
     fileReader.readAsDataURL file
-    
+
 
 makeStyle = ->
     match = input.color.value.match /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i
@@ -85,20 +107,26 @@ makeStyle = ->
 drawText = ->
     return if not canvas?
     textSize = input.size.value * Math.max 15, (Math.min canvas.width, canvas.height) / 25
-    
+
     if textCtx?
         redraw()
     else
         textCtx = canvas.getContext '2d'
-    
+
+    text = input.text.value
+    # Nothing to stamp: the image has already been refreshed above, so just
+    # leave an empty canvas instead of looping over an empty string.
+    return if not text
+
     textCtx.save()
     textCtx.translate(canvas.width / 2, canvas.height / 2)
     textCtx.rotate (input.angle.value) * Math.PI / 180
 
     textCtx.fillStyle = makeStyle()
     textCtx.font = 'bold ' + textSize + 'px -apple-system,"Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","WenQuanYi Micro Hei",sans-serif'
-    
-    width = (textCtx.measureText input.text.value).width
+    textCtx.direction = if isRTL text then 'rtl' else 'ltr'
+
+    width = (textCtx.measureText text).width
     step = Math.sqrt (Math.pow canvas.width, 2) + (Math.pow canvas.height, 2)
     margin = (textCtx.measureText '啊').width
 
@@ -107,8 +135,8 @@ drawText = ->
 
     for i in [-x..x]
         for j in [-y..y]
-            textCtx.fillText input.text.value, (width + margin) * i, input.space.value * textSize * j
-    
+            textCtx.fillText text, (width + margin) * i, input.space.value * textSize * j
+
     textCtx.restore()
     return
 
@@ -116,7 +144,14 @@ drawText = ->
 image.addEventListener 'change', ->
     file = @files[0]
 
-    return alert '仅支持 png, jpg, gif 图片格式' if file.type not in ['image/png', 'image/jpeg', 'image/gif']
+    return unless file?
+
+    # Allow picking the same file again after a rejection.
+    @value = ''
+
+    if file.type and not /^image\//.test file.type
+        return alert t 'errNotImage'
+
     readFile()
 
 
@@ -129,9 +164,8 @@ inputItems.forEach (item) ->
             refresh.setAttribute 'disabled', 'disabled'
         else
             refresh.removeAttribute 'disabled'
-    
+
     el.addEventListener 'input', ->
         drawText() if autoRefresh.checked
 
     refresh.addEventListener 'click', drawText
-
